@@ -1,0 +1,36 @@
+# UCHIYAT Apache Configuration (Compatible with XAMPP / cPanel, subdirectory or domain root)
+
+Options -Indexes
+
+# Block access to sensitive files
+<FilesMatch "^\.env|composer\.json|composer\.lock|.*\.sql|.*\.md|.*\.pdf|.*\.txt$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+# Allow robots.txt via front controller if rewritten, or block raw .txt above except robots
+<Files "robots.txt">
+    <IfModule mod_authz_core.c>
+        Require all granted
+    </IfModule>
+</Files>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Block direct HTTP access to internal directories
+    RewriteRule ^(app|config|database|storage)/ - [F,L]
+
+    # Do not rewrite existing files or directories (assets, uploads, admin, install.php)
+    RewriteCond %{REQUEST_FILENAME} -f [OR]
+    RewriteCond %{REQUEST_FILENAME} -d
+    RewriteRule ^ - [L]
+
+    # Route everything else to index.php
+    RewriteRule ^ index.php [L,QSA]
+</IfModule>
